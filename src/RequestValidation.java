@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import models.Venue;
+import models.Equipment;
 
 public class RequestValidation {
 
@@ -15,8 +16,7 @@ public class RequestValidation {
             LocalDate date,
             LocalTime startTime,
             int durationMinutes,
-            Map<String, Integer> requestedEquipment,
-            Map<String, Integer> availableEquipment,
+            Map<Equipment, Integer> requestedEquipment,
             List<ReservationSlot> existingReservations) {
 
         // Check if the requested date and time are valid.
@@ -36,8 +36,7 @@ public class RequestValidation {
         }
 
         // Check if the requested equipment is available.
-        if (!isEquipmentAvailable(
-                requestedEquipment, availableEquipment)) {
+        if (!isEquipmentAvailable(requestedEquipment)) {
 
             System.out.println(
                     "One or more requested equipment items are unavailable.");
@@ -145,44 +144,32 @@ public class RequestValidation {
 
     // Checks whether enough equipment is available for the request.
     public boolean isEquipmentAvailable(
-            Map<String, Integer> requested,
-            Map<String, Integer> available) {
+            Map<Equipment, Integer> requestedEquipment) {
 
         // No equipment requested means this check automatically passes.
-        if (requested == null || requested.isEmpty()) {
+        if (requestedEquipment == null || requestedEquipment.isEmpty()) {
             return true;
         }
 
-        if (available == null) {
-            return false;
-        }
+        // Examine each requested equipment item.
+        for (Map.Entry<Equipment, Integer> item
+                : requestedEquipment.entrySet()) {
 
-        // Compare the requested quantity with the available inventory.
-        for (Map.Entry<String, Integer> item : requested.entrySet()) {
-
-            String equipmentName = item.getKey();
+            Equipment equipment = item.getKey();
             Integer wanted = item.getValue();
 
-            // Check for invalid equipment names or quantities.
-            if (equipmentName == null
-                    || equipmentName.trim().isEmpty()
-                    || wanted == null
-                    || wanted <= 0) {
-
+            // Check for invalid equipment objects or quantities.
+            if (equipment == null || wanted == null || wanted <= 0) {
                 return false;
             }
 
-            Integer inStock = available.get(equipmentName);
-
-            // Check if the requested quantity exceeds the inventory.
-            if (inStock == null
-                    || inStock < 0
-                    || wanted > inStock) {
-
+            // Ask the Equipment object if the requested quantity is available.
+            if (!equipment.isAvailable(wanted)) {
                 return false;
             }
         }
 
+        // All requested equipment items are available.
         return true;
     }
 
