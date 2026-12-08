@@ -1,0 +1,11 @@
+package models;
+
+public enum Venue {
+    ALINGAL_MULTIPURPOSE_HALL,
+    ALINGAL_FUNCTION_HALL,
+    COVERED_COURT,
+    XAVIER_HALL,
+    GYMNASIUM,
+    ARRUPE_CONVENTION_HALL,
+    CLASSROOM
+}
