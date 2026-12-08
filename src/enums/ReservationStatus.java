@@ -1,3 +1,5 @@
+package enums;
+
 public enum ReservationStatus{
   PENDING_ENDORSEMENT, //status when waiting for dept. head endorsement
   PENDING_OSA_APPROVAL, //" for OSA acitivity approval
