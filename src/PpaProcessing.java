@@ -50,8 +50,8 @@ public class PpaProcessing {
         for (ReservationForm existing : processedForms) {
             if (existing != form) slots.add(existing.toSlot());
         }
-        return validator.validateRequest(form.getVenue(), form.getDate(), form.getStartTime(),
-                form.getDurationMinutes(), form.getEquipment(), slots);
+        return validator.validateRequest(form.getVenue(), form.getSetupType(),form.getParticipants(), form.getDate(), form.getStartTime(),
+            form.getDurationMinutes(), form.getEquipment(), slots);
     }
 
     private FinalReservationStatus result(ReservationForm form, String remarks) {
