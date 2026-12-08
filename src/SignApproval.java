@@ -106,7 +106,7 @@ public class SignApproval {
 
             case "department head":
                 if (reservationStatus == ReservationStatus.PENDING_ENDORSEMENT) {
-                    departmentHeadStatus = ApprovalStatus.REJECTED;
+                    departmentHeadStatus = ApprovalStatus.DECLINED;
                 } else {
                     System.out.println("Department Head approval is not currently pending.");
                     return;
@@ -116,7 +116,7 @@ public class SignApproval {
             case "dean":
             case "principal":
                 if (reservationStatus == ReservationStatus.PENDING_DEAN_APPROVAL) {
-                    deanStatus = ApprovalStatus.REJECTED;
+                    deanStatus = ApprovalStatus.DECLINED;
                 } else {
                     System.out.println("Dean/Principal approval is not currently pending.");
                     return;
@@ -127,7 +127,7 @@ public class SignApproval {
                 if (requiresRegistrar
                         && deanStatus == ApprovalStatus.APPROVED
                         && reservationStatus == ReservationStatus.PENDING_DEAN_APPROVAL) {
-                    registrarStatus = ApprovalStatus.REJECTED;
+                    registrarStatus = ApprovalStatus.DECLINED;
                 } else {
                     System.out.println("Registrar clearance is not currently pending.");
                     return;
@@ -136,7 +136,7 @@ public class SignApproval {
 
             case "osa":
                 if (reservationStatus == ReservationStatus.PENDING_OSA_APPROVAL) {
-                    osaStatus = ApprovalStatus.REJECTED;
+                    osaStatus = ApprovalStatus.DECLINED;
                 } else {
                     System.out.println("OSA approval is not currently pending.");
                     return;
