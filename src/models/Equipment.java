@@ -10,6 +10,11 @@ public class Equipment {
 
     // Constructor
     public Equipment(String equipmentId, String equipmentName, int totalQuantity) {
+        if (totalQuantity < 0) {
+            throw new IllegalArgumentException(
+                    "Total quantity cannot be negative.");
+        }
+    
         this.equipmentId = equipmentId;
         this.equipmentName = equipmentName;
         this.totalQuantity = totalQuantity;
