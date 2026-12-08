@@ -1,5 +1,5 @@
 package enums;
 
 public enum ApprovalStatus {
-    PENDING, APPROVED, DECLINED
+    PENDING, APPROVED, DECLINED, NOT_REQUIRED
 }
