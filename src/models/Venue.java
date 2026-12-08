@@ -1,4 +1,6 @@
-public enum Venue{
+package models;
+
+public enum Venue {
     ALINGAL_MULTIPURPOSE_HALL,
     ALINGAL_FUNCTION_HALL,
     COVERED_COURT,
