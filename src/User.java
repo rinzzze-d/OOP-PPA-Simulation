@@ -1,4 +1,6 @@
 
+import enums.AcademicUnit;
+
 public class User {
 
     // Attributes of the user submitting the reservation request.
@@ -6,7 +8,7 @@ public class User {
     private String name;
     private String role;
     private String department;
-    private String unit;
+    private AcademicUnit unit;
 
     // Initializes the user's information.
     public User(
@@ -14,7 +16,7 @@ public class User {
             String name,
             String role,
             String department,
-            String unit) {
+            AcademicUnit unit) {
 
         this.userId = userId;
         this.name = name;
@@ -43,8 +45,8 @@ public class User {
         return department;
     }
 
-    // Returns the user's organization or unit.
-    public String getUnit() {
+    // Returns the user's academic unit.
+    public AcademicUnit getUnit() {
         return unit;
     }
 
