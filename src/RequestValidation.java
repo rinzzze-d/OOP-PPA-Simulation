@@ -1,8 +1,11 @@
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+
+import models.Venue;
 
 public class RequestValidation {
 
@@ -22,18 +25,22 @@ public class RequestValidation {
             return false;
         }
 
-        // Check if the selected venue is available.
+        // Check if the selected venue is valid and available.
         if (!isVenueAvailable(
                 venue, date, startTime, durationMinutes,
                 existingReservations)) {
-            System.out.println("The venue is already reserved during that time.");
+
+            System.out.println(
+                    "The venue is unavailable or already reserved during that time.");
             return false;
         }
 
         // Check if the requested equipment is available.
         if (!isEquipmentAvailable(
                 requestedEquipment, availableEquipment)) {
-            System.out.println("One or more requested equipment items are unavailable.");
+
+            System.out.println(
+                    "One or more requested equipment items are unavailable.");
             return false;
         }
 
@@ -47,11 +54,28 @@ public class RequestValidation {
             LocalTime startTime,
             int durationMinutes) {
 
-        return date != null
-                && startTime != null
-                && !date.isBefore(LocalDate.now())
-                && durationMinutes > 0
-                && durationMinutes <= 1440 - startTime.toSecondOfDay() / 60;
+        if (date == null || startTime == null || durationMinutes <= 0) {
+            return false;
+        }
+
+        // Prevent reservations on dates that have already passed.
+        if (date.isBefore(LocalDate.now())) {
+            return false;
+        }
+
+        // Prevent reservations at times that have already passed today.
+        LocalDateTime requestedStart =
+                LocalDateTime.of(date, startTime);
+
+        if (requestedStart.isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        // Prevent reservations from extending into the next day.
+        LocalDateTime requestedEnd =
+                requestedStart.plusMinutes(durationMinutes);
+
+        return requestedEnd.toLocalDate().equals(date);
     }
 
     // Checks whether the selected venue has an overlapping reservation.
@@ -62,28 +86,47 @@ public class RequestValidation {
             int durationMinutes,
             List<ReservationSlot> existingReservations) {
 
-        if (venue == null || date == null || startTime == null
-                || existingReservations == null || durationMinutes <= 0) {
+        if (venue == null
+                || !isDateTimeValid(date, startTime, durationMinutes)
+                || existingReservations == null) {
+
             return false;
         }
 
-        LocalTime requestedEnd = startTime.plusMinutes(durationMinutes);
+        LocalTime requestedEnd =
+                startTime.plusMinutes(durationMinutes);
 
         // Examine all existing reservations.
         for (ReservationSlot slot : existingReservations) {
 
             // Ignore empty or inactive reservation slots.
-            if (slot == null || !slot.isActive() || slot.getVenue() == null) {
+            if (slot == null || !slot.isActive()) {
                 continue;
             }
 
+            // Check whether the existing reservation has valid details.
+            if (slot.getVenue() == null
+                    || slot.getDate() == null
+                    || slot.getStartTime() == null
+                    || slot.getEndTime() == null) {
+
+                // Avoid approving a request when an active reservation
+                // contains incomplete scheduling information.
+                return false;
+            }
+
             // Check if the existing reservation uses the same venue and date.
-            boolean sameVenue = venue.getVenueId().equals(
-                    slot.getVenue().getVenueId());
+            // Venue is an enum, so compare its values directly.
+            boolean sameVenue = venue == slot.getVenue();
 
             boolean sameDate = date.equals(slot.getDate());
 
             if (sameVenue && sameDate) {
+
+                // Check whether the existing reservation has a valid time range.
+                if (!slot.getStartTime().isBefore(slot.getEndTime())) {
+                    return false;
+                }
 
                 // Check whether the requested time overlaps with an existing reservation.
                 boolean overlaps =
@@ -119,12 +162,20 @@ public class RequestValidation {
 
             String equipmentName = item.getKey();
             Integer wanted = item.getValue();
+
+            // Check for invalid equipment names or quantities.
+            if (equipmentName == null
+                    || equipmentName.trim().isEmpty()
+                    || wanted == null
+                    || wanted <= 0) {
+
+                return false;
+            }
+
             Integer inStock = available.get(equipmentName);
 
-            if (equipmentName == null
-                    || wanted == null
-                    || wanted <= 0
-                    || inStock == null
+            // Check if the requested quantity exceeds the inventory.
+            if (inStock == null
                     || inStock < 0
                     || wanted > inStock) {
 
