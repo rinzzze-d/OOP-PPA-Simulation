@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
+import enums.SetupType;
 import models.Venue;
 import models.Equipment;
 
@@ -13,6 +14,8 @@ public class RequestValidation {
     // Validates all the necessary details of a reservation request.
     public boolean validateRequest(
             Venue venue,
+            SetupType setupType,
+            int participantCount,
             LocalDate date,
             LocalTime startTime,
             int durationMinutes,
@@ -35,9 +38,15 @@ public class RequestValidation {
             return false;
         }
 
+        // Check if the venue can accommodate the participants.
+        if (!isCapacityValid(venue, setupType, participantCount)) {
+            System.out.println(
+                    "The venue cannot accommodate the requested participants.");
+            return false;
+        }
+
         // Check if the requested equipment is available.
         if (!isEquipmentAvailable(requestedEquipment)) {
-
             System.out.println(
                     "One or more requested equipment items are unavailable.");
             return false;
@@ -140,6 +149,42 @@ public class RequestValidation {
 
         // No scheduling conflicts were found.
         return true;
+    }
+
+    // Calculates the venue's capacity based on the selected setup.
+    public int getEffectiveCapacity(
+            Venue venue,
+            SetupType setupType) {
+
+        if (venue == null || setupType == null) {
+            return 0;
+        }
+
+        // Get the venue's original capacity.
+        int capacity = venue.getBaseCapacity();
+
+        // Tables reduce the effective seating capacity.
+        if (setupType == SetupType.WITH_TABLES) {
+            capacity = (int) Math.floor(capacity * 0.65);
+        }
+
+        return capacity;
+    }
+
+    // Checks whether the venue can accommodate the participants.
+    public boolean isCapacityValid(
+            Venue venue,
+            SetupType setupType,
+            int participantCount) {
+
+        if (participantCount <= 0) {
+            return false;
+        }
+
+        int effectiveCapacity =
+                getEffectiveCapacity(venue, setupType);
+
+        return participantCount <= effectiveCapacity;
     }
 
     // Checks whether enough equipment is available for the request.
