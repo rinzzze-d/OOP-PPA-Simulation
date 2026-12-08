@@ -1,99 +1,60 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import enums.ReservationStatus;
+import models.Equipment;
 
 public class PpaProcessing {
     private final RequestValidation validator;
-    private final SignApprovals approval;
     private final List<ReservationForm> processedForms = new ArrayList<>();
 
-    public PpaProcessing(RequestValidation validator, SignApprovals approval) {
+    public PpaProcessing(RequestValidation validator) {
         this.validator = validator;
-        this.approval = approval;
+    }
+
+    public FinalReservationStatus placeTentativeBlock(ReservationForm form) {
+        if (processedForms.contains(form)) return result(form, "Already on the schedule.");
+        if (!isValid(form)) return result(form, "Validation failed.");
+        form.markBlocked();
+        processedForms.add(form);
+        return result(form, "Tentative block placed.");
     }
 
     public FinalReservationStatus issuePinkSlip(ReservationForm form) {
-        if (form == null) {
-            return new FinalReservationStatus("N/A", BookingStatus.AVAILABLE_CHECKED, "Cannot issue pink slip: form is missing.");
-        }
-
-        // Check if there is an existing form that is non-transferred and has same venue and time
-        boolean hasOverlap = validator.hasTimeOverlap(form,
-            form.getVenueName(),
-            form.getStartTime(),
-            form.getEndTime(),
-            processedForms
-        );
-
-        if (hasOverlap) {
-            return new FinalReservationStatus(
-                form.getPinkSlipNo(),
-                form.getStatus(),
-                "Conflict detected: venue is already booked for the requested time."
-            );
-        }
-
-        // Mark pink slip as issued and update status to PENDING
-        form.setPinkSlipIssued(true);
-        form.setStatus(BookingStatus.PENDING);
-
-        // Add the form to the list of processed forms
-        if (!processedForms.contains(form)) {
-            processedForms.add(form);
-        }
-
-        // Return the updated status of the form
-        return new FinalReservationStatus(
-            form.getPinkSlipNo(), 
-            form.getStatus(), 
-            "Pink slip issued successfully.");
-
+        if (form.isPinkSlipIssued()) return result(form, "Pink slip already issued.");
+        if (!isValid(form)) return result(form, "Validation failed.");
+        form.markPinkSlipIssued();
+        if (!processedForms.contains(form)) processedForms.add(form);
+        return result(form, "Pink slip issued.");
     }
 
     public FinalReservationStatus finalizeReservation(ReservationForm form) {
-        if (form == null) {
-            return new FinalReservationStatus("N/A", BookingStatus.AVAILABLE_CHECKED, "Cannot finalize reservation: form is missing.");
+        if (!form.isPinkSlipIssued()
+                || form.getStatus() != ReservationStatus.PENDING_PPA_PROCESSING) {
+            return result(form, "Not ready for PPA processing.");
         }
-
-        // Check if the form has been issued a pink slip
-        if (!form.isPinkSlipIssued()) {
-            return new FinalReservationStatus(
-                form.getPinkSlipNo(), 
-                form.getStatus(), 
-                "Cannot finalize reservation: pink slip not issued.");
+        if (!validator.isEquipmentAvailable(form.getEquipment())) {
+            return result(form, "Equipment no longer available.");
         }
-
-        // Check if all required approvals are obtained
-        boolean allApprovalsObtained = approval.areAllApprovalsObtained(
-            form.getNeedsChairpersonApproval(),
-            form.getNeedsDeanApproval(),
-            form.getNeedsOsaApproval(),
-            form.isChairpersonApproved(),
-            form.isDeanApproved(),
-            form.isOsaApproved()
-        );
-        
-        if (!allApprovalsObtained) {
-            return new FinalReservationStatus(
-                form.getPinkSlipNo(), 
-                form.getStatus(), 
-                "Cannot finalize reservation: not all approvals obtained.");
+        if (form.getEquipment() != null) {
+            for (Map.Entry<Equipment, Integer> item : form.getEquipment().entrySet()) {
+                item.getKey().reserve(item.getValue());
+            }
         }
-
-        // Update status to APPROVED
-        form.setStatus(BookingStatus.APPROVED);
-
-        if (!processedForms.contains(form)) {
-            processedForms.add(form);
-        }
-
-        // Return the updated status of the form
-        return new FinalReservationStatus(
-            form.getPinkSlipNo(), 
-            form.getStatus(), 
-            "Reservation finalized successfully.");
+        form.markBooked();
+        return result(form, "Reservation booked.");
     }
 
-    public List<ReservationForm> getProcessedForms() {
-        return processedForms;
+    private boolean isValid(ReservationForm form) {
+        List<RequestValidation.ReservationSlot> slots = new ArrayList<>();
+        for (ReservationForm existing : processedForms) {
+            if (existing != form) slots.add(existing.toSlot());
+        }
+        return validator.validateRequest(form.getVenue(), form.getDate(), form.getStartTime(),
+                form.getDurationMinutes(), form.getEquipment(), slots);
+    }
+
+    private FinalReservationStatus result(ReservationForm form, String remarks) {
+        return new FinalReservationStatus(form.getPinkSlipNo(), form.getStatus(), remarks);
     }
 }

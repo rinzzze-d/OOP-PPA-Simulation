@@ -1,25 +1,14 @@
+import enums.ReservationStatus;
+
 public class FinalReservationStatus {
     private final String pinkSlipNo;
-    private final BookingStatus status;
+    private final ReservationStatus status;
     private final String remarks;
 
-    public FinalReservationStatus(String pinkSlipNo, BookingStatus status, String remarks) {
+    public FinalReservationStatus(String pinkSlipNo, ReservationStatus status, String remarks) {
         this.pinkSlipNo = pinkSlipNo;
         this.status = status;
         this.remarks = remarks;
-    }
-
-    // Getters
-    public String getPinkSlipNo() {
-        return pinkSlipNo;
-    }
-
-    public BookingStatus getStatus() {
-        return status;
-    }
-
-    public String getRemarks() {
-        return remarks;
     }
 
     public void printSummary(ReservationForm form) {
@@ -28,7 +17,7 @@ public class FinalReservationStatus {
         if (form != null) {
             System.out.println("Organization/Office: " + form.getOrganizationOrOffice());
             System.out.println("Activity Purpose: " + form.getActivityPurpose());
-            System.out.println("Venue Name: " + form.getVenueName());
+            System.out.println("Venue Name: " + form.getVenue());
             System.out.println("Setup Type: " + form.getSetupType());
         }
         System.out.println("Status: " + status);
