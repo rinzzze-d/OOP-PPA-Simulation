@@ -1,6 +1,6 @@
 public class FinalReservationStatus {
     private final String pinkSlipNo;
-    private final BookingStatus status;
+    private final ReservationStatus status;
     private final String remarks;
 
     public FinalReservationStatus(String pinkSlipNo, BookingStatus status, String remarks) {
