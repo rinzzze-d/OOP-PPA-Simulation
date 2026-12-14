@@ -1,5 +1,7 @@
-# OBJECT-ORIENTED PROGRAMMING(CSMC211) FINAL PROJECT
+# OBJECT-ORIENTED PROGRAMMING (CSMC211) FINAL PROJECT
+
 ## Simulation of the Venue and Equipment Reservation from the Physical Plant Administration by Implementing Object-Oriented Programming
+
 A Java console-based simulation of the Ateneo de Naga University Physical Plant Administration (PPA) Facilities Reservation process. The program uses ANSI escape codes to style the terminal output like a digital version of the paper **Facilities Reservation Form (pink slip)**.
 
 > **Academic project:** This application is a project simulation, not an official PPA reservation system. Venue capacities, setup adjustments, equipment inventory, and workflow rules are sample assumptions and should be verified with PPA before any real-world use.
@@ -9,8 +11,10 @@ A Java console-based simulation of the Ateneo de Naga University Physical Plant 
 - [Project Overview](#project-overview)
 - [Features](#features)
 - [Reservation Workflow](#reservation-workflow)
+- [System Diagrams](#system-diagrams)
 - [Technologies](#technologies)
 - [Project Structure](#project-structure)
+- [Main Classes and Packages](#main-classes-and-packages)
 - [Requirements](#requirements)
 - [Compile and Run](#compile-and-run)
 - [Data Storage and Resetting Test Records](#data-storage-and-resetting-test-records)
@@ -21,16 +25,16 @@ A Java console-based simulation of the Ateneo de Naga University Physical Plant 
 
 The PPA Facilities Reservation Simulation models the steps involved in requesting a campus facility. A requester enters the pink slip number, applicant and office details, activity purpose, facility, room setup, participant count, date, time, duration, and equipment request.
 
-The system validates the request, places a tentative block, issues a pink slip, collects the required approvals, and sends an approved request to PPA for final processing. Confirmed bookings and later changes are saved locally so that the simulation can check reservations across program runs.
+The system validates the request, places a tentative block, issues a pink slip, collects the required approvals, and sends an approved request to PPA for final processing. Confirmed bookings and subsequent changes, such as cancellations and priority overrides, are saved locally so that the simulation can retrieve reservation records and check availability across program executions.
 
-The terminal interface uses a pink and magenta ANSI color palette to resemble the institution's paper reservation form. Supported terminals will display colored headings, prompts, notices, and approval or error messages.
+The terminal interface uses a pink and magenta ANSI color palette to resemble the institution's paper reservation form. Supported terminals display colored headings, prompts, notices, and approval or error messages.
 
 ## Features
 
 - ANSI-styled terminal interface inspired by the PPA paper pink slip.
 - Required-field and positive-number input checks.
 - Venue selection and room setup selection (chairs only or with tables).
-- Participant-capacity validation.
+- Participant-capacity validation based on the selected venue and setup.
 - Date, start-time, and duration validation.
 - Venue schedule conflict checking, including saved active bookings.
 - Projector request and available-quantity checking.
@@ -42,7 +46,9 @@ The terminal interface uses a pink and magenta ANSI color palette to resemble th
   4. Registrar, when the selected venue is a classroom
 - Final PPA processing and booking.
 - Local reservation history stored in `reservations.tsv`.
+- Reservation cancellation, including the release of allocated equipment.
 - Simulation of a random higher-priority reservation override after a successful booking.
+- Updated reservation statuses and processing remarks recorded in the reservation history.
 
 ## Reservation Workflow
 
@@ -53,16 +59,37 @@ The terminal interface uses a pink and magenta ANSI color palette to resemble th
 5. **Tentative block and pink slip** – If validation succeeds, the system places a tentative block and issues the simulated pink slip.
 6. **Approval process** – The requester proceeds through Department Head, Dean/Principal, and OSA approval. Classroom requests also require Registrar clearance.
 7. **PPA processing** – If the required approvals are granted and equipment remains available, the reservation is finalized as `BOOKED` and saved.
-8. **Priority override event** – There is a 30% random chance after a successful booking that the simulation creates an already-authorized priority request for the same venue and time. If the override succeeds, the original booking becomes `OVERRIDDEN`; the reason is recorded in the reservation history.
+8. **Priority override event** – There is a 30% random chance after a successful booking that the simulation creates an already-authorized priority request for the same venue and time. If the override succeeds, the original booking becomes `OVERRIDDEN`, while the replacement reservation becomes `BOOKED`. The override reason is recorded in the reservation history.
 
 A rejection at an approval stage ends the current request without completing the booking.
+
+## System Diagrams
+
+The following diagrams illustrate the system's structure and the sequence of operations performed during the reservation process.
+
+### UML Class Diagram
+
+The UML class diagram presents the system's classes, attributes, methods, enumerations, and relationships. It illustrates how the components interact to perform the reservation operations.
+
+![UML Class Diagram](docs/PPA_UML.png)
+
+*Figure 1. UML Class Diagram of the PPA Facilities Reservation Simulation.*
+
+### Reservation Workflow Flowchart
+
+The reservation workflow flowchart illustrates the sequence of activities, from entering reservation information and validating the request to approval, final PPA processing, and booking. It also presents alternative paths, such as rejected requests and the simulated priority override.
+
+![Reservation Workflow Flowchart](docs/PPA_VENUE_RESERVATION-final.drawio(2).png)
+
+*Figure 2. Reservation Workflow Flowchart of the PPA Facilities Reservation Simulation.*
+
 
 ## Technologies
 
 - **Java** – application logic and object-oriented implementation.
 - **ANSI escape codes** – terminal colors and styling.
 - **Java standard library** – console input, date/time handling, collections, and file storage.
-- **Git / GitHub** – recommended for version control and sharing the project repository.
+- **Git / GitHub** – version control and project repository management.
 
 No external Java libraries are required by the current source code.
 
@@ -71,8 +98,10 @@ No external Java libraries are required by the current source code.
 ```text
 OOP-PPA-Simulation/
 ├── README.md
+├── reservations.tsv
 ├── docs/
-│   └── PPA_VENUE_RESERVATION-final.drawio.png
+│   ├── PPA_UML_Class_Diagram.png
+│   └── PPA_Reservation_Flowchart.png
 └── src/
     ├── Main.java
     ├── FinalReservationStatus.java
@@ -90,7 +119,9 @@ OOP-PPA-Simulation/
         └── Venue.java
 ```
 
-### Main classes and packages
+*The `reservations.tsv` file is generated or updated when reservation records are saved.*
+
+## Main Classes and Packages
 
 | Class / Package | Responsibility |
 |---|---|
@@ -100,7 +131,7 @@ OOP-PPA-Simulation/
 | `PpaProcessing` | Coordinates tentative blocks, pink slip issuance, final booking, cancellation, and priority overrides. |
 | `SignApproval` | Tracks the required approval sequence and approval decisions. |
 | `ReservationStore` | Saves and loads reservation history from `reservations.tsv`. |
-| `FinalReservationStatus` | Prints the current pink slip number, status, and processing remarks. |
+| `FinalReservationStatus` | Displays the current pink slip number, status, and processing remarks. |
 | `enums` | Defines approval states, reservation states, and setup types. |
 | `models.Equipment` | Tracks equipment quantities and reservations. |
 | `models.Venue` | Defines available venues and their sample base capacities. |
@@ -159,33 +190,34 @@ The program stores reservation history in a plain-text file named **`reservation
 - On startup, the latest saved state for each pink slip number is loaded for conflict checking.
 - Active saved bookings are considered when checking venue availability.
 - Saved projector allocations are used when calculating remaining projector inventory.
+- Cancelled and overridden reservations are retained in the reservation history but are no longer treated as active bookings.
 
-### Reset all local simulation history
+### Reset All Local Simulation History
 
 1. Stop the running program.
 2. Make sure you are in the project root directory.
 3. Delete `reservations.tsv`.
 4. Run the program again. A new file will be created when a reservation is saved.
 
-PowerShell:
+**PowerShell:**
 
 ```powershell
 Remove-Item .\reservations.tsv
 ```
 
-Command Prompt:
+**Command Prompt:**
 
 ```cmd
 del reservations.tsv
 ```
 
-macOS / Linux / Git Bash:
+**macOS / Linux / Git Bash:**
 
 ```bash
 rm reservations.tsv
 ```
 
-**Warning:** Deleting this file removes the locally stored reservation history used by the simulation. Keep a backup if you need those records. Resetting the file allows previously used pink slip numbers to be entered again, because the old records will no longer be available for duplicate-number checks.
+**Warning:** Deleting this file removes the locally stored reservation history used by the simulation. Keep a backup if you need those records. Resetting the file allows previously used pink slip numbers to be entered again because the old records will no longer be available for duplicate-number checks.
 
 ## Simulation Rules and Assumptions
 
@@ -195,7 +227,10 @@ rm reservations.tsv
 - The current `Main` setup creates a projector inventory with four units.
 - A classroom reservation requires Registrar clearance in addition to the other approval stages.
 - Dates in the past, start times in the past, non-positive durations, and reservations extending into the next day are rejected by validation.
+- The system checks for overlapping active reservations for the same venue and date. Consecutive schedules are allowed.
+- A cancelled reservation releases its allocated equipment.
 - The random priority override has a 30% chance of being triggered after a successful booking. It is intentionally part of the current simulation behavior and is not controlled by a user prompt.
+- The replacement request in a priority override is simulated as already authorized.
 
 These values and rules are implementation assumptions for the simulation; they are not confirmation of official institutional policy.
 
@@ -207,6 +242,7 @@ These values and rules are implementation assumptions for the simulation; they a
 - The priority override is generated randomly and automatically. A real process would require documented authorization, user notification, and an auditable decision record.
 - Venue capacities and the table-layout percentage are sample values that must be confirmed with PPA.
 - The program does not provide a graphical user interface, user accounts, or role-based authentication.
+- The system is intended for academic demonstration and does not replace the actual reservation procedures of the university.
 
 ---
 
