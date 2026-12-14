@@ -81,9 +81,7 @@ OOP-PPA-Simulation/
     ├── ReservationForm.java
     ├── ReservationStore.java
     ├── SignApproval.java
-    ├── User.java
     ├── enums/
-    │   ├── AcademicUnit.java
     │   ├── ApprovalStatus.java
     │   ├── ReservationStatus.java
     │   └── SetupType.java
@@ -103,8 +101,7 @@ OOP-PPA-Simulation/
 | `SignApproval` | Tracks the required approval sequence and approval decisions. |
 | `ReservationStore` | Saves and loads reservation history from `reservations.tsv`. |
 | `FinalReservationStatus` | Prints the current pink slip number, status, and processing remarks. |
-| `User` | Represents requester information; it is included as a model class in the project. |
-| `enums` | Defines academic units, approval states, reservation states, and setup types. |
+| `enums` | Defines approval states, reservation states, and setup types. |
 | `models.Equipment` | Tracks equipment quantities and reservations. |
 | `models.Venue` | Defines available venues and their sample base capacities. |
 
@@ -209,7 +206,6 @@ These values and rules are implementation assumptions for the simulation; they a
 - The current program models one shared projector inventory and does not provide a general equipment catalog or inventory administration menu.
 - The priority override is generated randomly and automatically. A real process would require documented authorization, user notification, and an auditable decision record.
 - Venue capacities and the table-layout percentage are sample values that must be confirmed with PPA.
-- The `User` class is present in the codebase but the current console workflow collects applicant details directly as form fields.
 - The program does not provide a graphical user interface, user accounts, or role-based authentication.
 
 ---
