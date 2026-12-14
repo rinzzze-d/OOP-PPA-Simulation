@@ -1,4 +1,3 @@
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -37,7 +36,6 @@ public class RequestValidation {
 
         // Check if the requested equipment is available.
         if (!isEquipmentAvailable(requestedEquipment)) {
-
             System.out.println(
                     "One or more requested equipment items are unavailable.");
             return false;
