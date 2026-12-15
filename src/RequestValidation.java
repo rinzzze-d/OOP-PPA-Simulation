@@ -6,6 +6,7 @@ import java.util.Map;
 
 import models.Venue;
 import models.Equipment;
+import enums.SetupType;
 
 public class RequestValidation {
 
@@ -178,6 +179,17 @@ public class RequestValidation {
 
         // All requested equipment items are available.
         return true;
+    }
+
+    public boolean isCapacityValid(
+            Venue venue,
+            SetupType setup,
+            int participants) {
+    
+        return venue != null
+                && setup != null
+                && participants > 0
+                && participants <= venue.getEffectiveCapacity(setup);
     }
 
     // Helper class representing the time slot of an existing reservation.
