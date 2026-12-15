@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 
-import enums.ReservationStatus;
 import enums.SetupType;
+import enums.ReservationStatus;
 import models.Equipment;
 import models.Venue;
 
@@ -153,6 +153,20 @@ public class Main {
             } catch (DateTimeParseException e) {
                 showWarning("Enter a valid time such as 09:30.");
             }
+            success(label + " approval recorded.");
+            return true;
+        }
+        form.getApproval().rejectApproval(office);
+        error("Request declined at " + label + " approval.");
+        return false;
+    }
+
+    private static String readRequired(Scanner input, String label) {
+        while (true) {
+            prompt(label);
+            String value = input.nextLine().trim();
+            if (!value.isEmpty()) return value;
+            warning("This field is required.");
         }
     }
 
