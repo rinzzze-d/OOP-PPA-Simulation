@@ -8,5 +8,7 @@ public enum ReservationStatus{
   PENDING_PPA_PROCESSING, //" when waiting for the PPA receipt and processing
   BOOKED, //venue officially reserved
   DECLINED, //request was rejected
-  BLOCKED //temporarily on hold
+  BLOCKED, //temporarily on hold
+  CANCELLED,
+  OVERRIDDEN
 }
