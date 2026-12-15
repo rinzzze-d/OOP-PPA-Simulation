@@ -125,7 +125,13 @@ public class ReservationStore {
 
         // Restore the saved lifecycle status so old bookings still block their time slot.
         ReservationStatus status = ReservationStatus.valueOf(values[10]);
-        if (status == ReservationStatus.BOOKED) form.markBooked();
+        if (status == ReservationStatus.BOOKED) {
+            form.markBooked();
+        
+            if (!form.getEquipment().isEmpty()) {
+                form.markEquipmentReserved();
+            }
+        }
         else if (status == ReservationStatus.CANCELLED) form.markCancelled();
         else if (status == ReservationStatus.OVERRIDDEN) form.markOverridden(values[11]);
         else if (status == ReservationStatus.DECLINED) form.getApproval().rejectApproval("department head");
