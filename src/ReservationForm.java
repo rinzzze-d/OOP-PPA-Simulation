@@ -19,6 +19,10 @@ public class ReservationForm {
     private boolean pinkSlipIssued;
     private boolean booked;
     private boolean blocked;
+    private boolean equipmentReserved;
+    private boolean cancelled;
+    private boolean overridden;
+    private String overrideReason;
 
     public ReservationForm(String pinkSlipNo, String requesterName, String organizationOrOffice, String activityPurpose, Venue venue, SetupType setupType, int participants,LocalDate date, LocalTime startTime, int durationMinutes, Map<Equipment, Integer> equipment, boolean requiresRegistrar) {
         this.pinkSlipNo = pinkSlipNo;
@@ -38,7 +42,10 @@ public class ReservationForm {
     public void markBlocked() { blocked = true; }
 
     public ReservationStatus getStatus() {
+        if (cancelled) return ReservationStatus.CANCELLED;
+        if (overridden) return ReservationStatus.OVERRIDDEN;
         if (booked) return ReservationStatus.BOOKED;
+    
         ReservationStatus current = approval.getReservationStatus();
         if (current == ReservationStatus.DECLINED) return current;
         if (blocked && !pinkSlipIssued) return ReservationStatus.BLOCKED;
@@ -99,6 +106,33 @@ public class ReservationForm {
     }
     public Map<Equipment, Integer> getEquipment() {
         return equipment;
+    }
+
+    public void markEquipmentReserved() {
+    equipmentReserved = true;
+    }
+
+    public boolean isEquipmentReserved() {
+        return equipmentReserved;
+    }
+    
+    public void markEquipmentReleased() {
+        equipmentReserved = false;
+    }
+    
+    public void markCancelled() {
+        cancelled = true;
+        booked = false;
+    }
+    
+    public void markOverridden(String reason) {
+        overridden = true;
+        overrideReason = reason;
+        booked = false;
+    }
+    
+    public String getOverrideReason() {
+        return overrideReason;
     }
 
 }
