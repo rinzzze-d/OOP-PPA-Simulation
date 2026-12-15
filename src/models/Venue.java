@@ -8,7 +8,7 @@ public enum Venue {
     XAVIER_HALL(250),
     GYMNASIUM(600),
     ARRUPE_CONVENTION_HALL(300),
-    CLASSROOM(40),
+    CLASSROOM(40);
 
     private final int baseCapacity;
 
