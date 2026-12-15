@@ -206,11 +206,15 @@ public class Main {
 
     private static String readRequired(Scanner input, String message) {
         while (true) {
-            showPrompt(message);
-            String value = input.nextLine().trim();
-            if (!value.isEmpty()) return value;
-            showWarning("This field is required.");
-        }
+                showPrompt(message);
+                String value = input.nextLine().trim();
+        
+                if (!value.isEmpty()) {
+                    return value;
+                }
+            
+                showWarning("This field is required.");
+            }
     }
 
     private static int readPositiveInt(Scanner input, String message) {
