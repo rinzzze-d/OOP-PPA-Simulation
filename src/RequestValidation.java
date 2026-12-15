@@ -12,11 +12,20 @@ public class RequestValidation {
     // Validates all the necessary details of a reservation request.
     public boolean validateRequest(
             Venue venue,
+            SetupType setup,
+            int participants,
             LocalDate date,
             LocalTime startTime,
             int durationMinutes,
             Map<Equipment, Integer> requestedEquipment,
             List<ReservationSlot> existingReservations) {
+
+        // Check venue and participant capacity.
+        if (venue == null || setup == null || participants <= 0
+                || participants > venue.getEffectiveCapacity(setup)) {
+            System.out.println("Invalid venue, setup, or participant count.");
+            return false;
+        }
 
         // Check if the requested date and time are valid.
         if (!isDateTimeValid(date, startTime, durationMinutes)) {
