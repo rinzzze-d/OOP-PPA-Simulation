@@ -156,14 +156,6 @@ public class Main {
         }
     }
 
-    private static String readRequired(Scanner input, String label) {
-        while (true) {
-            prompt(label);
-            String value = input.nextLine().trim();
-            if (!value.isEmpty()) return value;
-            warning("This field is required.");
-        }
-    }
 
     private static boolean approve(Scanner input, ReservationForm form, String label, String office) {
         if (readYesNo(input, label + " approval? (y/n): ")) {
