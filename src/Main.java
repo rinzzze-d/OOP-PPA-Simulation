@@ -153,12 +153,7 @@ public class Main {
             } catch (DateTimeParseException e) {
                 showWarning("Enter a valid time such as 09:30.");
             }
-            success(label + " approval recorded.");
-            return true;
         }
-        form.getApproval().rejectApproval(office);
-        error("Request declined at " + label + " approval.");
-        return false;
     }
 
     private static String readRequired(Scanner input, String label) {
