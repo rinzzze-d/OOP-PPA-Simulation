@@ -178,9 +178,9 @@ public class PpaProcessing {
     }
 
     private boolean isValid(ReservationForm form) {
-        return validator.validateRequest(form.getVenue(), form.getSetupType(),
-                form.getParticipants(), form.getDate(), form.getStartTime(),
-                form.getDurationMinutes(), form.getEquipment(), getOtherSlots(form, null));
+        return validator.validateRequest(form.getVenue(), form.getSetupType(), form.getParticipants(), 
+                form.getDate(), form.getStartTime(), form.getDurationMinutes(),form.getEquipment(),
+                getOtherSlots(form, null));
     }
 
     private boolean isValidOverride(ReservationForm form, ReservationForm displaced) {
